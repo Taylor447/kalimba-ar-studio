@@ -217,6 +217,58 @@
     </div>
   </div>
 
+  <!-- MIDI Import Modal -->
+  <div id="midiModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-stone-950/80 backdrop-blur-md">
+    <div class="glass-strong rounded-3xl w-full max-w-md overflow-hidden flex flex-col shadow-2xl border border-amber-400/25">
+      <div class="px-4 py-3 sm:px-5 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+            <i data-lucide="file-music" class="w-4 h-4 text-amber-400"></i>
+            <span>Thêm bài hát từ MIDI</span>
+          </h2>
+          <p class="text-[11px] text-slate-400">Tự động nhận diện nhịp BPM & chuyển về quãng đàn</p>
+        </div>
+        <button id="closeMidiModalBtn" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-colors">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-4 sm:p-5 space-y-3.5 text-xs">
+        <!-- Custom song title -->
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-300 mb-1">Tên bài hát</label>
+          <input id="midiTitleInput" type="text" placeholder="Ví dụ: River Flows In You" class="w-full px-3 py-2 rounded-xl bg-stone-900/80 border border-amber-200/20 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+        </div>
+
+        <!-- File upload drop zone -->
+        <label id="midiDropZone" class="flex flex-col items-center justify-center gap-1.5 px-4 py-5 rounded-2xl border-2 border-dashed border-amber-400/35 bg-amber-500/5 hover:bg-amber-500/10 cursor-pointer transition-all text-center">
+          <i data-lucide="upload-cloud" class="w-6 h-6 text-amber-400"></i>
+          <span class="font-semibold text-amber-100">Chọn hoặc kéo thả file .mid / .midi</span>
+          <span id="midiFileStatus" class="text-[10px] text-slate-400">Hỗ trợ chuẩn SMF Format 0 & 1</span>
+          <input id="midiFileInput" type="file" accept=".mid,.midi,audio/midi,audio/x-midi" class="hidden" />
+        </label>
+
+        <!-- Or paste Base64 MIDI / note text -->
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-300 mb-1">Hoặc dán dữ liệu MIDI (Base64) / chuỗi nốt</label>
+          <textarea id="midiPasteInput" rows="3" placeholder="Dán chuỗi Base64 của file .mid hoặc nốt: C4 D4 E4 G4 A4 G4" class="w-full px-3 py-2 rounded-xl bg-stone-900/80 border border-amber-200/20 text-white placeholder-slate-500 font-mono text-[11px] focus:outline-none focus:border-amber-400 resize-none"></textarea>
+        </div>
+
+        <!-- Preview box -->
+        <div id="midiPreviewBox" class="hidden px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 text-[11px] flex items-center justify-between">
+          <span id="midiPreviewText">Đã đọc: 0 nốt • 100 BPM</span>
+          <button id="midiClearBtn" class="text-[10px] underline hover:text-white">Xóa</button>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button id="midiCancelBtn" class="px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-slate-200 font-semibold transition-all">Hủy</button>
+          <button id="midiConfirmBtn" disabled class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-bold transition-all shadow-md shadow-amber-500/25">
+            Thêm vào Tập chơi
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Main UI Shell -->
   <div class="fixed inset-0 z-30 flex flex-col justify-between pointer-events-none">
 
@@ -1459,7 +1511,7 @@
     }
 
     kalimbaCanvas.addEventListener('pointerdown', (e) => {
-      if (state.orbitMode) return;
+      if (state.orbitMode || state.instrument !== 'kalimba') return;
       ensureAudio();
       const idx = getHitKeyIdx(e.clientX, e.clientY);
       if (idx !== null) {
@@ -1469,7 +1521,7 @@
     });
 
     kalimbaCanvas.addEventListener('pointermove', (e) => {
-      if (state.orbitMode || !activePointers.has(e.pointerId)) return;
+      if (state.orbitMode || state.instrument !== 'kalimba' || !activePointers.has(e.pointerId)) return;
       const idx = getHitKeyIdx(e.clientX, e.clientY);
       if (idx !== null && idx !== activePointers.get(e.pointerId)) {
         activePointers.set(e.pointerId, idx);
@@ -1496,6 +1548,7 @@
     // Keyboard Support
     const heldKeys = new Set();
     window.addEventListener('keydown', (e) => {
+      if (state.instrument !== 'kalimba') return;
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
       const k = e.key.toLowerCase();
       if (k === ' ') e.preventDefault();
@@ -1528,6 +1581,16 @@
         btn.addEventListener('click', () => loadSong(song.id, true));
         container.appendChild(btn);
       });
+      // Add "+ MIDI" import button right beside songs
+      const addBtn = document.createElement('button');
+      addBtn.className = 'px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all shrink-0 border bg-amber-500/20 text-amber-200 border-amber-400/45 hover:bg-amber-500/35 flex items-center gap-1';
+      addBtn.innerHTML = '<i data-lucide="plus" class="w-3 h-3"></i><span>MIDI</span>';
+      addBtn.addEventListener('click', () => {
+        document.getElementById('midiModal').classList.remove('hidden');
+        lucide.createIcons();
+      });
+      container.appendChild(addBtn);
+      if (typeof lucide !== 'undefined') lucide.createIcons();
     }
 
     function loadSong(songId, autoUpdateBpm = false) {
@@ -2871,8 +2934,10 @@
       osc.frequency.setValueAtTime(freq, now);
       osc2.frequency.setValueAtTime(freq, now);
       filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(freq * (3.5 + bright * 4.5), now);
-      filter.frequency.exponentialRampToValueAtTime(Math.max(260, freq * 1.4), now + 1.6);
+      const startCutoff = Math.min(12000, Math.max(400, freq * (3.5 + bright * 4.5)));
+      const endCutoff = Math.min(startCutoff, Math.max(220, freq * 1.35));
+      filter.frequency.setValueAtTime(startCutoff, now);
+      filter.frequency.exponentialRampToValueAtTime(endCutoff, now + 1.55);
       g.gain.setValueAtTime(0.0001, now);
       g.gain.linearRampToValueAtTime(0.28 * velocity, now + 0.006);
       g.gain.exponentialRampToValueAtTime(0.0005, now + 2.4);
@@ -3424,6 +3489,9 @@
 
     function switchInstrument(instId) {
       state.instrument = instId;
+      activePointers.clear();
+      if (typeof extActivePtrs !== 'undefined') extActivePtrs.clear();
+      heldKeys.clear();
       kalimbaGroup.visible = (instId === 'kalimba');
       Object.values(extraInstruments).forEach(inst => {
         inst.group.visible = (inst.id === instId);
@@ -3564,14 +3632,18 @@
     kalimbaCanvas.addEventListener('pointerup', (e) => extActivePtrs.delete(e.pointerId));
     kalimbaCanvas.addEventListener('pointercancel', (e) => extActivePtrs.delete(e.pointerId));
 
-    // Also allow keyboard shortcuts on extra instruments!
+    // Also allow keyboard shortcuts on extra instruments (with held-key repeat guard!)
     window.addEventListener('keydown', (e) => {
-      if (state.instrument === 'kalimba' || e.target.tagName === 'INPUT') return;
+      if (state.instrument === 'kalimba') return;
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
       const k = e.key.toLowerCase();
+      if (k === ' ') e.preventDefault();
+      if (heldKeys.has(k)) return;
       const inst = extraInstruments[state.instrument];
       if (!inst) return;
       const idx = inst.items.findIndex(it => it.key === k);
       if (idx >= 0) {
+        heldKeys.add(k);
         ensureAudio();
         triggerExtraItem(inst.id, idx);
       }
@@ -3588,7 +3660,7 @@
         if (it.glow > 0) it.glow = Math.max(0, it.glow - 0.045);
         if (it.vib < 0.7) {
           it.vib += 0.03;
-          it.mesh.scale.setScalar(1 + Math.sin(it.vib * 28) * 0.04 * (1 - it.vib / 0.7));
+          it.mesh.scale.copy(it.baseScale).multiplyScalar(1 + Math.sin(it.vib * 28) * 0.045 * (1 - it.vib / 0.7));
         } else {
           it.mesh.scale.copy(it.baseScale);
         }
@@ -3603,9 +3675,302 @@
     }
 
     // =========================================================================
+    // 12E. STANDARD MIDI FILE (.mid/.midi) + PASTE PARSER FOR GUIDE MODE
+    // =========================================================================
+    const CUSTOM_SONGS_KEY = 'kalimba_ar_custom_songs_v1';
+    let pendingMidiSong = null;
+
+    // Load saved custom MIDI songs safely
+    function loadSavedCustomSongs() {
+      try {
+        const list = JSON.parse(localStorage.getItem(CUSTOM_SONGS_KEY) || '[]');
+        if (Array.isArray(list)) {
+          list.forEach(s => {
+            if (s && s.id && s.title && Array.isArray(s.notes) && s.notes.length > 0) {
+              if (!SONGS.some(x => x.id === s.id)) SONGS.push(s);
+            }
+          });
+        }
+      } catch (e) {}
+    }
+
+    function saveCustomSongs() {
+      try {
+        const custom = SONGS.filter(s => s.custom);
+        localStorage.setItem(CUSTOM_SONGS_KEY, JSON.stringify(custom.slice(0, 15)));
+      } catch (e) {}
+    }
+
+    // Map any MIDI note number (0..127) to the closest Kalimba C Major label (C4..E6)
+    const C_MAJOR_SEMITONES = [0, 2, 4, 5, 7, 9, 11];
+    function midiNumToKalimbaLabel(midi) {
+      let m = midi;
+      // Fold cleanly into C4 (60) .. E6 (88)
+      while (m < 60) m += 12;
+      while (m > 88) m -= 12;
+      const oct = Math.floor(m / 12) - 1;
+      const pc = m % 12;
+      let bestPc = C_MAJOR_SEMITONES[0], bestD = 99;
+      for (const s of C_MAJOR_SEMITONES) {
+        const d = Math.abs(pc - s);
+        if (d < bestD) { bestD = d; bestPc = s; }
+      }
+      const names = { 0:'C', 2:'D', 4:'E', 5:'F', 7:'G', 9:'A', 11:'B' };
+      const label = names[bestPc] + oct;
+      if (NOTE_TO_IDX[label] !== undefined) return label;
+      return m >= 76 ? 'E6' : 'C4';
+    }
+
+    // Standard MIDI File binary parser (SMF Format 0 & 1)
+    function parseMidiArrayBuffer(buffer) {
+      const view = new DataView(buffer);
+      let pos = 0;
+      const readStr = (len) => {
+        let s = '';
+        for (let i = 0; i < len && pos + i < view.byteLength; i++) s += String.fromCharCode(view.getUint8(pos + i));
+        pos += len;
+        return s;
+      };
+      const readVLQ = () => {
+        let val = 0, byte = 0;
+        do {
+          if (pos >= view.byteLength) return val;
+          byte = view.getUint8(pos++);
+          val = (val << 7) | (byte & 0x7f);
+        } while (byte & 0x80);
+        return val;
+      };
+
+      if (readStr(4) !== 'MThd') throw new Error('File không đúng định dạng MIDI (.mid)');
+      const headerLen = view.getUint32(pos); pos += 4;
+      const format = view.getUint16(pos); pos += 2;
+      const numTracks = view.getUint16(pos); pos += 2;
+      const division = view.getUint16(pos); pos += 2;
+      const ticksPerBeat = (division & 0x8000) ? 480 : Math.max(1, division);
+      pos = 8 + headerLen;
+
+      let tempoBpm = 100;
+      let trackTitle = '';
+      const rawNotes = [];
+
+      for (let t = 0; t < numTracks && pos + 8 <= view.byteLength; t++) {
+        const chunkId = readStr(4);
+        const chunkLen = view.getUint32(pos); pos += 4;
+        const trackEnd = Math.min(view.byteLength, pos + chunkLen);
+        if (chunkId !== 'MTrk') { pos = trackEnd; continue; }
+
+        let tick = 0;
+        let runningStatus = 0;
+        const activeNotes = new Map(); // midi -> startTick
+
+        while (pos < trackEnd) {
+          const delta = readVLQ();
+          tick += delta;
+          if (pos >= trackEnd) break;
+
+          let status = view.getUint8(pos);
+          if (status & 0x80) {
+            pos++;
+            if (status < 0xf0) runningStatus = status;
+          } else {
+            status = runningStatus;
+          }
+
+          if (status === 0xff) {
+            const metaType = view.getUint8(pos++);
+            const len = readVLQ();
+            if (metaType === 0x51 && len === 3 && pos + 3 <= trackEnd) {
+              const mpqn = (view.getUint8(pos) << 16) | (view.getUint8(pos + 1) << 8) | view.getUint8(pos + 2);
+              if (mpqn > 0) tempoBpm = Math.round(60000000 / mpqn);
+            } else if (metaType === 0x03 && !trackTitle && len > 0) {
+              let nm = '';
+              for (let i = 0; i < len && pos + i < trackEnd; i++) nm += String.fromCharCode(view.getUint8(pos + i));
+              trackTitle = nm.trim();
+            }
+            pos += len;
+          } else if (status === 0xf0 || status === 0xf7) {
+            const len = readVLQ();
+            pos += len;
+          } else {
+            const cmd = status & 0xf0;
+            const ch = status & 0x0f;
+            if (cmd === 0x90) {
+              const note = view.getUint8(pos++);
+              const vel = view.getUint8(pos++);
+              if (ch === 9) continue; // skip percussion track
+              if (vel > 0) {
+                activeNotes.set(note, tick);
+              } else if (activeNotes.has(note)) {
+                rawNotes.push({ note, startTick: activeNotes.get(note), endTick: tick });
+                activeNotes.delete(note);
+              }
+            } else if (cmd === 0x80) {
+              const note = view.getUint8(pos++);
+              pos++; // velocity
+              if (activeNotes.has(note)) {
+                rawNotes.push({ note, startTick: activeNotes.get(note), endTick: tick });
+                activeNotes.delete(note);
+              }
+            } else if (cmd === 0xc0 || cmd === 0xd0) {
+              pos += 1;
+            } else {
+              pos += 2;
+            }
+          }
+        }
+        pos = trackEnd;
+      }
+
+      if (rawNotes.length === 0) throw new Error('Không tìm thấy nốt nhạc giai điệu trong file MIDI.');
+
+      // Sort by startTick and extract clean top-line melody (keeps chords super playable!)
+      rawNotes.sort((a, b) => a.startTick - b.startTick || b.note - a.note);
+      const melody = [];
+      let lastStart = -9999;
+      for (const n of rawNotes) {
+        if (Math.abs(n.startTick - lastStart) >= ticksPerBeat * 0.12) {
+          melody.push(n);
+          lastStart = n.startTick;
+        }
+      }
+
+      // Cap to reasonable length (max 240 notes) and compute beat durations
+      const limited = melody.slice(0, 240);
+      const songNotes = limited.map((n, i) => {
+        const next = limited[i + 1];
+        let durBeats = next ? (next.startTick - n.startTick) / ticksPerBeat : (n.endTick - n.startTick) / ticksPerBeat;
+        durBeats = Math.max(0.25, Math.min(4, Math.round(durBeats * 4) / 4));
+        return [midiNumToKalimbaLabel(n.note), durBeats];
+      });
+
+      return {
+        title: trackTitle || '',
+        bpm: Math.max(45, Math.min(150, tempoBpm || 100)),
+        notes: songNotes,
+      };
+    }
+
+    function parseNoteTextInput(text) {
+      const tokens = text.toUpperCase().split(/[\s,;|\n]+/).filter(Boolean);
+      const notes = [];
+      for (const tok of tokens) {
+        const m = tok.match(/^([A-G])(#|B)?([2-7])?(?::(\d+(?:\.\d+)?))?$/);
+        if (!m) continue;
+        const base = m[1];
+        const acc = m[2] === '#' ? 1 : (m[2] === 'B' ? -1 : 0);
+        const oct = m[3] ? Number(m[3]) : 4;
+        const dur = m[4] ? Math.max(0.25, Math.min(4, Number(m[4]))) : 1;
+        const mapPc = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
+        const midi = (oct + 1) * 12 + mapPc[base] + acc;
+        notes.push([midiNumToKalimbaLabel(midi), dur]);
+      }
+      if (notes.length === 0) throw new Error('Không nhận diện được chuỗi nốt hợp lệ.');
+      return { title: '', bpm: 96, notes };
+    }
+
+    function setPendingMidi(parsed, fallbackName) {
+      pendingMidiSong = {
+        id: 'midi_' + Date.now(),
+        title: (document.getElementById('midiTitleInput').value.trim() || parsed.title || fallbackName || 'Bài MIDI mới').slice(0, 24),
+        bpm: parsed.bpm,
+        notes: parsed.notes,
+        custom: true,
+      };
+      if (!document.getElementById('midiTitleInput').value.trim() && parsed.title) {
+        document.getElementById('midiTitleInput').value = parsed.title;
+      }
+      document.getElementById('midiPreviewText').textContent = `Đã đọc: ${parsed.notes.length} nốt • ${parsed.bpm} BPM`;
+      document.getElementById('midiPreviewBox').classList.remove('hidden');
+      document.getElementById('midiConfirmBtn').disabled = false;
+    }
+
+    function clearPendingMidi() {
+      pendingMidiSong = null;
+      document.getElementById('midiFileInput').value = '';
+      document.getElementById('midiPasteInput').value = '';
+      document.getElementById('midiFileStatus').textContent = 'Hỗ trợ chuẩn SMF Format 0 & 1';
+      document.getElementById('midiPreviewBox').classList.add('hidden');
+      document.getElementById('midiConfirmBtn').disabled = true;
+    }
+
+    async function handleMidiFile(file) {
+      if (!file) return;
+      try {
+        const buf = await file.arrayBuffer();
+        const parsed = parseMidiArrayBuffer(buf);
+        const cleanName = file.name.replace(/\.(midi?|MID)$/i, '').replace(/[_-]+/g, ' ');
+        document.getElementById('midiFileStatus').textContent = file.name;
+        setPendingMidi(parsed, cleanName);
+      } catch (err) {
+        showToast(err.message || 'Không đọc được file MIDI.', 'error', 3400);
+        clearPendingMidi();
+      }
+    }
+
+    // Wire MIDI modal controls
+    document.getElementById('closeMidiModalBtn').addEventListener('click', () => document.getElementById('midiModal').classList.add('hidden'));
+    document.getElementById('midiCancelBtn').addEventListener('click', () => document.getElementById('midiModal').classList.add('hidden'));
+    document.getElementById('midiModal').addEventListener('click', (e) => {
+      if (e.target.id === 'midiModal') document.getElementById('midiModal').classList.add('hidden');
+    });
+    document.getElementById('midiFileInput').addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) handleMidiFile(e.target.files[0]);
+    });
+    const dropZone = document.getElementById('midiDropZone');
+    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('bg-amber-500/20'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('bg-amber-500/20'));
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('bg-amber-500/20');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) handleMidiFile(e.dataTransfer.files[0]);
+    });
+
+    document.getElementById('midiPasteInput').addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      if (!val) {
+        if (!document.getElementById('midiFileInput').files.length) clearPendingMidi();
+        return;
+      }
+      try {
+        // Detect Base64 MIDI (starts with TVRoZ = "MThd" in base64 or data URI)
+        const b64 = val.replace(/^data:audio\/[a-z0-9.+-]+;base64,/i, '').replace(/\s+/g, '');
+        if (b64.startsWith('TVRoZ')) {
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          setPendingMidi(parseMidiArrayBuffer(bytes.buffer), 'Bài MIDI dán');
+          return;
+        }
+        // Otherwise parse space-separated note names (e.g. C4 D4 E4 G4)
+        setPendingMidi(parseNoteTextInput(val), 'Bài hát tự nhập');
+      } catch (err) {
+        document.getElementById('midiConfirmBtn').disabled = true;
+        document.getElementById('midiPreviewBox').classList.add('hidden');
+      }
+    });
+
+    document.getElementById('midiClearBtn').addEventListener('click', clearPendingMidi);
+
+    document.getElementById('midiConfirmBtn').addEventListener('click', () => {
+      if (!pendingMidiSong) return;
+      const customName = document.getElementById('midiTitleInput').value.trim();
+      if (customName) pendingMidiSong.title = customName.slice(0, 24);
+      SONGS.push(pendingMidiSong);
+      saveCustomSongs();
+      const newId = pendingMidiSong.id;
+      clearPendingMidi();
+      document.getElementById('midiTitleInput').value = '';
+      document.getElementById('midiModal').classList.add('hidden');
+      setMode('guide');
+      loadSong(newId, true);
+      showToast('Đã thêm bài hát MIDI vào chế độ Tập chơi!', 'success', 3000);
+    });
+
+    // =========================================================================
     // 13. INITIALIZATION
     // =========================================================================
     function init() {
+      loadSavedCustomSongs();
       loadSong('twinkle', true);
       syncOptionControls();
       updateMasterVolume();
