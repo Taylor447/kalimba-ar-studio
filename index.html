@@ -173,6 +173,13 @@
       from { opacity: 0; transform: translate(-50%, -10px) scale(0.96); }
       to { opacity: 1; transform: translate(-50%, 0) scale(1); }
     }
+    #metronomeBeatDot { transition: transform 90ms ease, background-color 90ms ease, box-shadow 90ms ease; }
+    #metronomeBeatDot.beat { transform: scale(1.65); background-color: #fde68a; box-shadow: 0 0 12px rgba(251, 191, 36, 0.9); }
+    @media (max-width: 380px) {
+      #freeDock { gap: 0.25rem; padding: 0.375rem 0.5rem; }
+      #orbitModeBtn { padding-left: 0.5rem; padding-right: 0.5rem; }
+      #dockVolumeSlider { width: 3rem; }
+    }
     .video-mirror {
       transform: scaleX(-1);
     }
@@ -329,13 +336,9 @@
     <!-- Middle Floating HUD (Contextual Readouts) -->
     <div class="flex-1 relative px-3 sm:px-5 overflow-hidden">
       <!-- Minimal AR Control Pill -->
-      <div id="arControlBar" class="hidden pointer-events-auto absolute top-1.5 left-1/2 -translate-x-1/2 bg-stone-950/60 backdrop-blur-md border border-white/15 rounded-full px-3 py-1 flex items-center gap-2 shadow-lg max-w-[92vw] z-30">
+      <div id="arControlBar" class="hidden pointer-events-auto absolute top-1.5 left-1/2 -translate-x-1/2 bg-stone-950/80 backdrop-blur-xl border border-amber-100/20 rounded-full px-3.5 py-1.5 flex items-center gap-2 shadow-xl shadow-black/30 max-w-[94vw] z-30">
         <span id="handStatusDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
-        <span id="handStatusText" class="text-[11px] font-medium text-slate-100 whitespace-nowrap">Đưa tay vào khung</span>
-        <div class="h-3.5 w-px bg-white/15"></div>
-        <button id="arGestureModeBtn" title="Đổi cách gảy bằng tay" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-400/20 text-amber-200 hover:bg-amber-400/30 transition-all shrink-0">
-          Lướt
-        </button>
+        <span id="handStatusText" class="sr-only" aria-live="polite">Đưa tay vào khung</span>
         <button id="arFlipCamBtn" title="Đổi camera trước/sau" class="p-1 rounded-full text-slate-200 hover:bg-white/10 transition-all shrink-0">
           <i data-lucide="refresh-cw" class="w-3 h-3"></i>
         </button>
@@ -521,13 +524,31 @@
             <input type="range" id="volumeSlider" min="0" max="100" value="80" class="studio-slider w-full" />
           </div>
 
+          <div>
+            <div class="flex justify-between mb-1">
+              <span class="text-slate-300 font-medium">Máy đếm nhịp</span>
+              <span id="metronomeTempoValue" class="text-amber-300 font-mono">96 BPM</span>
+            </div>
+            <input type="range" id="metronomeTempoSlider" min="40" max="220" value="96" class="studio-slider w-full" />
+            <p class="text-[10px] text-slate-500 mt-1">Nhấn “Nhịp” ở thanh dưới để bật hoặc tắt.</p>
+          </div>
+
           <!-- AR Opacity Slider -->
           <div>
             <div class="flex justify-between mb-1">
               <span class="text-slate-300 font-medium">Độ rõ mô hình khi bật AR</span>
-              <span id="arOpacityVal" class="text-amber-300 font-mono">78%</span>
+              <span id="arOpacityVal" class="text-amber-300 font-mono">90%</span>
             </div>
-            <input type="range" id="arOpacitySlider" min="25" max="100" value="78" class="studio-slider w-full" />
+            <input type="range" id="arOpacitySlider" min="30" max="100" value="90" class="studio-slider w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-1">
+              <span class="text-slate-300 font-medium">Độ nhạy cử chỉ chụm</span>
+              <span id="pinchSensitivityVal" class="text-amber-300 font-mono">29%</span>
+            </div>
+            <input type="range" id="pinchSensitivitySlider" min="20" max="40" value="29" class="studio-slider w-full" />
+            <p class="text-[10px] text-slate-500 mt-1">Tăng nếu khó nhận chụm; giảm nếu hay kích hoạt nhầm.</p>
           </div>
 
           <!-- Legend for Octave Colors -->
@@ -543,19 +564,25 @@
     <!-- Bottom Contextual Control Dock -->
     <footer class="pointer-events-auto px-3 pb-3 pt-1 sm:px-5 sm:pb-4">
       <!-- Minimal Free Play Bottom Pill -->
-      <div id="freeDock" class="bg-stone-950/65 backdrop-blur-md border border-white/12 rounded-full px-3 py-1.5 max-w-fit mx-auto shadow-xl shadow-black/35 flex items-center gap-2.5">
+      <div id="freeDock" class="bg-stone-950/75 backdrop-blur-md border border-white/20 rounded-full px-3 py-1.5 max-w-fit mx-auto shadow-xl shadow-black/35 flex items-center gap-2.5">
+        <button id="metronomeBtn" aria-pressed="false" title="Bật/tắt máy đếm nhịp • chỉnh BPM trong Tùy chỉnh" class="px-2 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold bg-white/10 hover:bg-white/15 border border-white/15 text-slate-100 transition-all flex items-center gap-1.5 shrink-0">
+          <span id="metronomeBeatDot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+          <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+          <span>Nhịp</span>
+          <span id="metronomeBpmBadge" class="text-slate-400 font-mono tabular-nums">96</span>
+        </button>
         <button id="orbitModeBtn" title="Chuyển giữa gảy phím và kéo xoay camera tự do" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/10 hover:bg-white/15 border border-white/15 text-slate-100 transition-all flex items-center gap-1.5 shrink-0">
           <i data-lucide="rotate-3d" class="w-3.5 h-3.5"></i>
           <span id="orbitModeLabel">Xoay 3D</span>
         </button>
-        <button id="resetCamBtn" title="Đặt lại góc nhìn" class="p-1.5 rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition-all shrink-0">
+        <button id="resetCamBtn" title="Đặt lại góc nhìn, vị trí và kích thước đàn" class="p-1.5 rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition-all shrink-0">
           <i data-lucide="crosshair" class="w-3.5 h-3.5"></i>
         </button>
         <div class="h-4 w-px bg-white/15"></div>
         <button id="muteBtn" title="Tắt/mở âm thanh" class="p-1 rounded-full text-slate-300 hover:text-white transition-colors shrink-0">
           <i data-lucide="volume-2" class="w-4 h-4"></i>
         </button>
-        <input type="range" id="dockVolumeSlider" min="0" max="100" value="80" class="studio-slider w-20 sm:w-24" />
+        <input type="range" id="dockVolumeSlider" min="0" max="100" value="80" class="studio-slider w-16 sm:w-24" />
       </div>
 
       <!-- Guide Mode Bottom Bar -->
@@ -763,11 +790,14 @@
       tilt3D: true,
       volume: 0.8,
       muted: false,
+      metronomeEnabled: false,
+      metronomeBpm: 96,
+      metronomeBeat: 0,
       arActive: false,
       arSimulated: false,
-      arOpacity: 0.78,
+      arOpacity: 0.9,
+      pinchSensitivity: 0.29,
       arFacing: 'user', // 'user' (front mirror for palm gestures) | 'environment'
-      gestureMode: 'sweep', // 'sweep' | 'pinch'
       orbitMode: false, // false = left-drag plays tines, true = left-drag rotates 3D camera
       lastKeyIdx: 8,
 
@@ -795,6 +825,9 @@
       smoothedFreq: null,
     };
 
+    // Per-instrument offsets set by AR hand manipulation.
+    const instrumentTransforms = new Map();
+
     // Load saved preferences safely
     try {
       const saved = JSON.parse(localStorage.getItem('kalimba_ar_prefs') || '{}');
@@ -804,6 +837,8 @@
       if (typeof saved.octaveColor === 'boolean') state.octaveColor = saved.octaveColor;
       if (typeof saved.tilt3D === 'boolean') state.tilt3D = saved.tilt3D;
       if (typeof saved.volume === 'number') state.volume = saved.volume;
+      if (typeof saved.metronomeBpm === 'number') state.metronomeBpm = Math.max(40, Math.min(220, saved.metronomeBpm));
+      if (typeof saved.pinchSensitivity === 'number') state.pinchSensitivity = Math.max(0.2, Math.min(0.4, saved.pinchSensitivity));
     } catch (e) {}
 
     function savePrefs() {
@@ -815,6 +850,8 @@
           octaveColor: state.octaveColor,
           tilt3D: state.tilt3D,
           volume: state.volume,
+          metronomeBpm: state.metronomeBpm,
+          pinchSensitivity: state.pinchSensitivity,
         }));
       } catch (e) {}
     }
@@ -1003,6 +1040,84 @@
       lucide.createIcons();
     }
 
+    let metronomeTimer = null;
+    let metronomePulseTimer = null;
+    let metronomeDeadline = 0;
+
+    function updateMetronomeUi() {
+      const button = document.getElementById('metronomeBtn');
+      const dot = document.getElementById('metronomeBeatDot');
+      button.setAttribute('aria-pressed', String(state.metronomeEnabled));
+      button.className = `px-2 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold border transition-all flex items-center gap-1.5 shrink-0 ${
+        state.metronomeEnabled
+          ? 'bg-amber-500/20 border-amber-300/60 text-amber-100 shadow-[0_0_12px_rgba(245,158,11,0.18)]'
+          : 'bg-white/10 hover:bg-white/15 border-white/15 text-slate-100'
+      }`;
+      dot.className = `w-2 h-2 rounded-full shrink-0 ${state.metronomeEnabled ? 'bg-amber-400' : 'bg-slate-400'}`;
+      document.getElementById('metronomeBpmBadge').textContent = String(state.metronomeBpm);
+      document.getElementById('metronomeTempoValue').textContent = `${state.metronomeBpm} BPM`;
+      document.getElementById('metronomeTempoSlider').value = state.metronomeBpm;
+    }
+
+    function playMetronomeClick() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const accent = state.metronomeBeat % 4 === 0;
+      const oscillator = ctx.createOscillator();
+      const envelope = ctx.createGain();
+      const now = ctx.currentTime;
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(accent ? 1420 : 920, now);
+      envelope.gain.setValueAtTime(0.0001, now);
+      envelope.gain.linearRampToValueAtTime(accent ? 0.16 : 0.09, now + 0.002);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+      oscillator.connect(envelope);
+      envelope.connect(compressor);
+      oscillator.start(now);
+      oscillator.stop(now + 0.05);
+
+      const dot = document.getElementById('metronomeBeatDot');
+      dot.classList.add('beat');
+      clearTimeout(metronomePulseTimer);
+      metronomePulseTimer = setTimeout(() => dot.classList.remove('beat'), 110);
+    }
+
+    function runMetronomeTick() {
+      if (!state.metronomeEnabled) return;
+      playMetronomeClick();
+      state.metronomeBeat += 1;
+      metronomeDeadline += 60000 / state.metronomeBpm;
+      if (metronomeDeadline < performance.now()) metronomeDeadline = performance.now() + 60000 / state.metronomeBpm;
+      metronomeTimer = setTimeout(runMetronomeTick, Math.max(0, metronomeDeadline - performance.now()));
+    }
+
+    function setMetronomeEnabled(enabled) {
+      state.metronomeEnabled = enabled;
+      clearTimeout(metronomeTimer);
+      clearTimeout(metronomePulseTimer);
+      document.getElementById('metronomeBeatDot').classList.remove('beat');
+      if (enabled) {
+        ensureAudio();
+        state.metronomeBeat = 0;
+        metronomeDeadline = performance.now();
+        runMetronomeTick();
+      }
+      updateMetronomeUi();
+    }
+
+    function setMetronomeBpm(value) {
+      state.metronomeBpm = Math.max(40, Math.min(220, Number(value) || 96));
+      updateMetronomeUi();
+      savePrefs();
+      if (state.metronomeEnabled) {
+        clearTimeout(metronomeTimer);
+        metronomeDeadline = performance.now() + 60000 / state.metronomeBpm;
+        metronomeTimer = setTimeout(runMetronomeTick, 60000 / state.metronomeBpm);
+      }
+    }
+
+    updateMetronomeUi();
+
     // =========================================================================
     // 6. THREE.JS 3D KALIMBA SCENE
     // =========================================================================
@@ -1070,6 +1185,38 @@
     // Master group for the whole instrument
     const kalimbaGroup = new THREE.Group();
     scene.add(kalimbaGroup);
+
+    function getInstrumentRoot(instId = state.instrument) {
+      if (instId === 'kalimba') return kalimbaGroup;
+      return extraInstruments[instId]?.group || null;
+    }
+
+    function getInstrumentTransform(instId = state.instrument) {
+      if (!instrumentTransforms.has(instId)) {
+        instrumentTransforms.set(instId, { x: 0, y: 0, z: 0, rotationZ: 0, scale: 1 });
+      }
+      return instrumentTransforms.get(instId);
+    }
+
+    function applyInstrumentTransform(instId = state.instrument) {
+      const root = getInstrumentRoot(instId);
+      if (!root) return;
+      const transform = getInstrumentTransform(instId);
+      const scale = transform.scale || 1;
+      if (instId === 'kalimba') {
+        const isPortrait = window.innerWidth / window.innerHeight < 0.82;
+        const baseY = state.mode === 'guide'
+          ? (isPortrait ? -2.0 : -1.5)
+          : (state.mode === 'tuner' ? (isPortrait ? -2.2 : -1.75) : (isPortrait ? -0.18 : 0.12));
+        root.position.set(transform.x, baseY + transform.y, transform.z);
+        root.rotation.z = transform.rotationZ;
+        root.scale.set(scale, scale * (isPortrait ? 1.24 : 1), scale);
+      } else {
+        root.position.set(transform.x, transform.y, transform.z);
+        root.rotation.z = transform.rotationZ;
+        root.scale.setScalar(scale);
+      }
+    }
 
     // Procedural Mahogany Wood Texture (no external assets)
     function createWoodTexture() {
@@ -1392,20 +1539,20 @@
 
     function applyArOpacity() {
       const alpha = state.arActive ? state.arOpacity : 1;
-      // Keep camera & hands super clear in AR: make wooden body very translucent, tines crisp
-      woodMat.opacity = state.arActive ? Math.min(0.28, alpha * 0.34) : 1;
-      holeMat.opacity = state.arActive ? Math.min(0.14, alpha * 0.18) : 0.96;
-      rosetteMat.opacity = state.arActive ? Math.min(0.32, alpha * 0.38) : 0.9;
-      bridgeMat.opacity = state.arActive ? Math.max(0.35, alpha * 0.6) : 1;
-      sleeperMesh.material.opacity = state.arActive ? Math.min(0.28, alpha * 0.35) : 1;
+      // Keep the camera visible while preserving a clearly readable instrument silhouette.
+      woodMat.opacity = state.arActive ? Math.min(0.76, alpha * 0.82) : 1;
+      holeMat.opacity = state.arActive ? Math.min(0.32, alpha * 0.36) : 0.96;
+      rosetteMat.opacity = state.arActive ? Math.min(0.72, alpha * 0.8) : 0.9;
+      bridgeMat.opacity = state.arActive ? Math.max(0.68, alpha * 0.92) : 1;
+      sleeperMesh.material.opacity = state.arActive ? Math.min(0.64, alpha * 0.74) : 1;
       tines.forEach(t => {
-        t.mat.opacity = state.arActive ? Math.max(0.62, alpha * 0.92) : 1;
+        t.mat.opacity = state.arActive ? Math.max(0.84, alpha * 0.98) : 1;
         t.labelMat.opacity = state.arActive ? Math.min(1, alpha + 0.22) : 0.96;
       });
       document.getElementById('arOpacityVal').textContent = Math.round(state.arOpacity * 100) + '%';
       Object.values(extraInstruments).forEach(inst => {
         inst.items.forEach(it => {
-          it.mat.opacity = state.arActive ? Math.max(0.55, alpha * 0.9) : 1;
+          it.mat.opacity = state.arActive ? Math.max(0.78, alpha * 0.95) : 1;
         });
       });
       document.getElementById('arOpacitySlider').value = Math.round(state.arOpacity * 100);
@@ -1461,16 +1608,16 @@
         ? (isPortrait ? -2.0 : -1.5)
         : (state.mode === 'tuner' ? (isPortrait ? -2.2 : -1.75) : (isPortrait ? -0.18 : 0.12));
       kalimbaGroup.rotation.x = state.tilt3D ? (isPortrait ? -0.18 : -0.26) : 0;
+      applyInstrumentTransform();
     }
 
     window.addEventListener('resize', updateCameraFraming);
 
     // =========================================================================
-    // 7. PLUCKING & INTERACTION (Touch / Pointer Glissando / Keyboard)
+    // 7. PLUCKING & INTERACTION (Tap / Pointer / Keyboard)
     // =========================================================================
     const raycaster = new THREE.Raycaster();
     const pointerNDC = new THREE.Vector2();
-    const activePointers = new Map(); // pointerId -> lastKeyIdx
 
     function triggerKey(keyIdx, { fromAuto = false, velocity = 0.92 } = {}) {
       const t = tines[keyIdx];
@@ -1514,24 +1661,8 @@
       if (state.orbitMode || state.instrument !== 'kalimba') return;
       ensureAudio();
       const idx = getHitKeyIdx(e.clientX, e.clientY);
-      if (idx !== null) {
-        activePointers.set(e.pointerId, idx);
-        triggerKey(idx);
-      }
+      if (idx !== null) triggerKey(idx);
     });
-
-    kalimbaCanvas.addEventListener('pointermove', (e) => {
-      if (state.orbitMode || state.instrument !== 'kalimba' || !activePointers.has(e.pointerId)) return;
-      const idx = getHitKeyIdx(e.clientX, e.clientY);
-      if (idx !== null && idx !== activePointers.get(e.pointerId)) {
-        activePointers.set(e.pointerId, idx);
-        triggerKey(idx, { velocity: 0.78 });
-      }
-    });
-
-    const releasePointer = (e) => activePointers.delete(e.pointerId);
-    kalimbaCanvas.addEventListener('pointerup', releasePointer);
-    kalimbaCanvas.addEventListener('pointercancel', releasePointer);
 
     // Quick wheel zoom even in play mode
     kalimbaCanvas.addEventListener('wheel', (e) => {
@@ -2043,9 +2174,11 @@
     let mpHands = null;
     let handLoopActive = false;
     let handSending = false;
-    const fingerLastKey = new Map(); // "handIdx-tipId" -> { idx, time }
-    const fingerPrevPos = new Map(); // "handIdx-tipId" -> { x, y, t }
-    const handPinchState = new Map(); // "handIdx" -> boolean
+    const handPinchState = new Map(); // hand identity -> debounced pinch state
+    const handPinchedKey = new Map(); // hand identity -> last tine selected while pinching
+    const handStrumState = new Map(); // hand identity -> intentional pinch-and-swipe progress
+    const handInteractionMode = new Map(); // hand identity -> play keys or transform instrument
+    let transformHandPose = null;
 
     const HAND_CONNECTIONS = [
       [0,1],[1,2],[2,3],[3,4],
@@ -2055,11 +2188,14 @@
       [13,17],[17,18],[18,19],[19,20],
       [0,17]
     ];
-    const ACTIVE_TIPS = [4, 8, 12, 16, 20];
 
     function setHandStatus(text, colorClass = 'bg-amber-400') {
-      document.getElementById('handStatusText').textContent = text;
-      document.getElementById('handStatusDot').className = `w-2 h-2 rounded-full ${colorClass}`;
+      const status = document.getElementById('handStatusText');
+      const dot = document.getElementById('handStatusDot');
+      if (status) status.textContent = text;
+      dot.className = `w-2 h-2 rounded-full ${colorClass}`;
+      dot.title = text;
+      dot.setAttribute('aria-label', text);
     }
 
     function initMediaPipeHands() {
@@ -2080,62 +2216,98 @@
     }
 
     function findKeyIndexAtScreenPoint(sx, sy) {
-      if (state.instrument !== 'kalimba') {
-        const inst = extraInstruments[state.instrument];
-        if (!inst) return null;
-        let bestIdx = null, bestD = Infinity;
-        for (let i = 0; i < inst.items.length; i++) {
-          const it = inst.items[i];
-          it.mesh.getWorldPosition(tempVec);
-          tempVec.project(camera);
-          const px = (tempVec.x * 0.5 + 0.5) * window.innerWidth;
-          const py = (-tempVec.y * 0.5 + 0.5) * window.innerHeight;
-          const d = Math.hypot(sx - px, sy - py);
-          if (d < 56 && d < bestD) { bestD = d; bestIdx = i; }
+      const targets = state.instrument === 'kalimba'
+        ? tineHitMeshes
+        : (extraInstruments[state.instrument]?.hits || []);
+      if (!targets.length) return null;
+      const rect = kalimbaCanvas.getBoundingClientRect();
+      pointerNDC.x = ((sx - rect.left) / rect.width) * 2 - 1;
+      pointerNDC.y = -((sy - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNDC, camera);
+      const hits = raycaster.intersectObjects(targets, false);
+      if (!hits.length) return null;
+      return state.instrument === 'kalimba'
+        ? hits[0].object.userData.keyIdx
+        : hits[0].object.userData.extIdx;
+    }
+
+    function applyHandTransformPose(pose) {
+      if (transformHandPose && transformHandPose.type === pose.type && transformHandPose.identity === pose.identity) {
+        const previousPose = transformHandPose;
+        const smoothing = pose.type === 'two' ? 0.46 : 0.34;
+        let rawAngleDelta = pose.angle - previousPose.angle;
+        while (rawAngleDelta > Math.PI) rawAngleDelta -= Math.PI * 2;
+        while (rawAngleDelta < -Math.PI) rawAngleDelta += Math.PI * 2;
+        const filteredPose = {
+          ...pose,
+          center: {
+            x: previousPose.center.x + (pose.center.x - previousPose.center.x) * smoothing,
+            y: previousPose.center.y + (pose.center.y - previousPose.center.y) * smoothing,
+          },
+          angle: previousPose.angle + rawAngleDelta * smoothing,
+          distance: pose.type === 'two'
+            ? previousPose.distance + (pose.distance - previousPose.distance) * smoothing
+            : pose.distance,
+        };
+        const dx = filteredPose.center.x - previousPose.center.x;
+        const dy = filteredPose.center.y - previousPose.center.y;
+        const transform = getInstrumentTransform();
+        if (Math.hypot(dx, dy) > 1.1) {
+          const viewDistance = camera.position.distanceTo(controls ? controls.target : new THREE.Vector3());
+          const worldPerPixel = (2 * viewDistance * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)) / window.innerHeight;
+          const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+          const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
+          transform.x += (right.x * dx - up.x * dy) * worldPerPixel * 0.9;
+          transform.y += (right.y * dx - up.y * dy) * worldPerPixel * 0.9;
+          transform.z += (right.z * dx - up.z * dy) * worldPerPixel * 0.9;
         }
-        return bestIdx;
-      }
-      let bestIdx = null;
-      let bestDist = Infinity;
-      const maxXDist = Math.max(22, (window.innerWidth / 17) * 0.58);
-      for (let i = 0; i < tines.length; i++) {
-        const pt = getTineScreenPoint(i);
-        const dx = Math.abs(sx - pt.x);
-        const dy = Math.abs(sy - (pt.y - 36));
-        if (dx <= maxXDist && dy <= 145) {
-          if (dx < bestDist) {
-            bestDist = dx;
-            bestIdx = i;
+        transform.x = THREE.MathUtils.clamp(transform.x, -5, 5);
+        transform.y = THREE.MathUtils.clamp(transform.y, -5, 5);
+        transform.z = THREE.MathUtils.clamp(transform.z, -4, 4);
+
+        const angleDelta = filteredPose.angle - previousPose.angle;
+        if (Math.abs(angleDelta) > 0.02) transform.rotationZ -= angleDelta * 0.9;
+
+        if (pose.type === 'two' && filteredPose.distance > 1 && previousPose.distance > 1) {
+          const distanceRatio = filteredPose.distance / previousPose.distance;
+          if (Math.abs(distanceRatio - 1) > 0.004) {
+            transform.scale = THREE.MathUtils.clamp((transform.scale || 1) * Math.pow(distanceRatio, 0.75), 0.55, 1.8);
           }
         }
+        transformHandPose = filteredPose;
+        applyInstrumentTransform();
+        return;
       }
-      return bestIdx;
+      transformHandPose = pose;
     }
 
     function onHandResults(results) {
       const w = window.innerWidth;
       const h = window.innerHeight;
       handCtx.clearRect(0, 0, w, h);
-
       if (!state.arActive) return;
 
       const multi = results.multiHandLandmarks || [];
       if (multi.length === 0) {
+        handPinchState.clear();
+        handPinchedKey.clear();
+        handStrumState.clear();
+        handInteractionMode.clear();
+        transformHandPose = null;
         setHandStatus('Đưa tay vào khung', 'bg-amber-400 animate-pulse');
         return;
       }
 
-      setHandStatus(`${multi.length} tay`, 'bg-emerald-400 shadow-[0_0_8px_#34d399]');
       const isMirror = state.arFacing === 'user';
-      const now = performance.now();
+      const screenHands = [];
 
       multi.forEach((lm, handIdx) => {
+        const handId = results.multiHandedness?.[handIdx]?.label || `hand-${handIdx}`;
         const toScreen = (p) => ({
           x: (isMirror ? 1 - p.x : p.x) * w,
           y: p.y * h,
         });
 
-        // 1) Draw hand skeleton glow
         handCtx.save();
         handCtx.strokeStyle = 'rgba(34, 211, 238, 0.58)';
         handCtx.lineWidth = 2.5;
@@ -2149,7 +2321,6 @@
           handCtx.stroke();
         });
 
-        // 2) Draw glowing palm center reticle (average of wrist & knuckles 0,5,9,13,17)
         const palmIds = [0, 5, 9, 13, 17];
         let px = 0, py = 0;
         palmIds.forEach(id => {
@@ -2159,7 +2330,6 @@
         });
         px /= palmIds.length;
         py /= palmIds.length;
-
         handCtx.beginPath();
         handCtx.arc(px, py, 20, 0, Math.PI * 2);
         handCtx.fillStyle = 'rgba(56, 189, 248, 0.14)';
@@ -2167,74 +2337,200 @@
         handCtx.strokeStyle = 'rgba(103, 232, 249, 0.72)';
         handCtx.lineWidth = 1.5;
         handCtx.stroke();
+        handCtx.restore();
 
-        // Check pinch distance between thumb tip (4) and index tip (8)
         const thumbPt = toScreen(lm[4]);
         const indexPt = toScreen(lm[8]);
+        const pinchPoint = { x: (thumbPt.x + indexPt.x) / 2, y: (thumbPt.y + indexPt.y) / 2 };
         const pinchDist = Math.hypot(thumbPt.x - indexPt.x, thumbPt.y - indexPt.y);
-        const isPinching = pinchDist < 42;
-        const wasPinching = handPinchState.get(handIdx) || false;
-        handPinchState.set(handIdx, isPinching);
-
-        if (state.gestureMode === 'pinch') {
-          // Draw pinch cursor midpoint
-          const mx = (thumbPt.x + indexPt.x) / 2;
-          const my = (thumbPt.y + indexPt.y) / 2;
-          const hitIdx = findKeyIndexAtScreenPoint(mx, my);
-
-          handCtx.beginPath();
-          handCtx.arc(mx, my, isPinching ? 15 : 10, 0, Math.PI * 2);
-          handCtx.fillStyle = isPinching ? '#fbbf24' : 'rgba(56, 189, 248, 0.85)';
-          handCtx.shadowColor = isPinching ? '#fbbf24' : '#38bdf8';
-          handCtx.shadowBlur = 16;
-          handCtx.fill();
-
-          if (hitIdx !== null) {
-            if (state.instrument === 'kalimba' && tines[hitIdx]) tines[hitIdx].targetPulse = Math.max(tines[hitIdx].targetPulse, 0.55);
-            if (isPinching && !wasPinching) {
-              ensureAudio();
-              if (state.instrument === 'kalimba') triggerKey(hitIdx, { velocity: 0.95 }); else triggerExtraItem(state.instrument, hitIdx, 0.95);
-            }
+        const palmWidth = Math.hypot(toScreen(lm[5]).x - toScreen(lm[17]).x, toScreen(lm[5]).y - toScreen(lm[17]).y);
+        const pinchTracker = handPinchState.get(handId) || { pinching: false, closeFrames: 0, openFrames: 0 };
+        const wasPinching = pinchTracker.pinching;
+        const closeThreshold = Math.max(17, palmWidth * state.pinchSensitivity);
+        const releaseThreshold = Math.max(25, palmWidth * Math.min(0.52, state.pinchSensitivity + 0.1));
+        if (pinchTracker.pinching) {
+          pinchTracker.openFrames = pinchDist > releaseThreshold ? pinchTracker.openFrames + 1 : 0;
+          if (pinchTracker.openFrames >= 2) {
+            pinchTracker.pinching = false;
+            pinchTracker.openFrames = 0;
+            pinchTracker.closeFrames = 0;
           }
         } else {
-          // Sweep / Touch mode: each fingertip plays tines as you brush/dip over them
-          ACTIVE_TIPS.forEach(tipId => {
-            const pt = toScreen(lm[tipId]);
-            const idKey = `${handIdx}-${tipId}`;
-            const prev = fingerPrevPos.get(idKey);
-            fingerPrevPos.set(idKey, { x: pt.x, y: pt.y, t: now });
+          pinchTracker.closeFrames = pinchDist < closeThreshold ? pinchTracker.closeFrames + 1 : 0;
+          if (pinchTracker.closeFrames >= 2) {
+            pinchTracker.pinching = true;
+            pinchTracker.closeFrames = 0;
+            pinchTracker.openFrames = 0;
+          }
+        }
+        const isPinching = pinchTracker.pinching;
+        handPinchState.set(handId, pinchTracker);
+        screenHands.push({
+          id: handId,
+          point: pinchPoint,
+          isPinching,
+          wasPinching,
+          pinchStarted: !wasPinching && isPinching,
+          wristAngle: Math.atan2(toScreen(lm[5]).y - toScreen(lm[17]).y, toScreen(lm[5]).x - toScreen(lm[17]).x),
+        });
+      });
 
-            const hitIdx = findKeyIndexAtScreenPoint(pt.x, pt.y);
-            const isActiveTip = tipId === 4 || tipId === 8 || tipId === 12;
+      screenHands.forEach(hand => {
+        if (hand.pinchStarted) {
+          const hitIdx = findKeyIndexAtScreenPoint(hand.point.x, hand.point.y);
+          handInteractionMode.set(hand.id, hitIdx === null ? 'transform' : 'play');
+        }
+      });
 
-            handCtx.beginPath();
-            handCtx.arc(pt.x, pt.y, isActiveTip ? 10 : 7, 0, Math.PI * 2);
-            handCtx.fillStyle = hitIdx !== null ? '#34d399' : (isActiveTip ? '#38bdf8' : 'rgba(148, 163, 184, 0.7)');
-            handCtx.shadowColor = hitIdx !== null ? '#34d399' : '#38bdf8';
-            handCtx.shadowBlur = hitIdx !== null ? 16 : 8;
-            handCtx.fill();
+      let releasedOnTine = null;
+      let activeStrumCount = 0;
+      const playHandItem = idx => {
+        ensureAudio();
+        if (state.instrument === 'kalimba') triggerKey(idx, { velocity: 0.9 });
+        else triggerExtraItem(state.instrument, idx, 0.9);
+      };
+      const playHands = screenHands.filter(hand => handInteractionMode.get(hand.id) === 'play');
+      playHands.forEach(hand => {
+        const hitIdx = findKeyIndexAtScreenPoint(hand.point.x, hand.point.y);
+        if (hitIdx !== null && state.instrument === 'kalimba' && tines[hitIdx]) {
+          tines[hitIdx].targetPulse = Math.max(tines[hitIdx].targetPulse, hand.isPinching ? 0.75 : 0.3);
+        }
 
-            if (hitIdx !== null && isActiveTip) {
-              const last = fingerLastKey.get(idKey);
-              const movedInto = !last || last.idx !== hitIdx;
-              const cooledDown = !last || (now - last.time > 260);
-              let speed = 0;
-              if (prev) {
-                const dtMs = Math.max(10, now - prev.t);
-                speed = Math.hypot(pt.x - prev.x, pt.y - prev.y) / dtMs;
-              }
-              if ((movedInto && cooledDown) || (speed > 0.35 && cooledDown)) {
-                fingerLastKey.set(idKey, { idx: hitIdx, time: now });
-                ensureAudio();
-                if (state.instrument === 'kalimba') triggerKey(hitIdx, { velocity: Math.min(1, 0.72 + speed * 0.4) }); else triggerExtraItem(state.instrument, hitIdx, Math.min(1, 0.72 + speed * 0.4));
-              }
-            } else if (hitIdx === null) {
-              fingerLastKey.delete(idKey);
-            }
+        handCtx.save();
+        handCtx.beginPath();
+        handCtx.arc(hand.point.x, hand.point.y, hand.isPinching ? 15 : 10, 0, Math.PI * 2);
+        handCtx.fillStyle = hand.isPinching ? '#fbbf24' : 'rgba(56, 189, 248, 0.85)';
+        handCtx.shadowColor = hand.isPinching ? '#fbbf24' : '#38bdf8';
+        handCtx.shadowBlur = 16;
+        handCtx.fill();
+        handCtx.restore();
+
+        if (hand.pinchStarted && hitIdx !== null) {
+          handPinchedKey.set(hand.id, hitIdx);
+          handStrumState.set(hand.id, {
+            startIdx: hitIdx,
+            lastIdx: hitIdx,
+            lastPoint: { ...hand.point },
+            visited: new Set([hitIdx]),
+            swiped: false,
+            candidateIdx: null,
+            candidateFrames: 0,
           });
         }
+        const strum = handStrumState.get(hand.id);
+        if (hand.isPinching && strum && hitIdx !== null) {
+          if (hitIdx === strum.lastIdx) {
+            strum.candidateIdx = null;
+            strum.candidateFrames = 0;
+          } else {
+            if (strum.candidateIdx === hitIdx) strum.candidateFrames += 1;
+            else {
+              strum.candidateIdx = hitIdx;
+              strum.candidateFrames = 1;
+            }
+            if (strum.candidateFrames >= 2) {
+              const dx = hand.point.x - strum.lastPoint.x;
+              const dy = hand.point.y - strum.lastPoint.y;
+              const distance = Math.hypot(dx, dy);
+              const sampleCount = Math.max(1, Math.ceil(distance / 10));
+              const crossedKeys = [];
+              let previousSampleIdx = strum.lastIdx;
+              for (let sample = 1; sample <= sampleCount; sample++) {
+                const progress = sample / sampleCount;
+                const sampleIdx = findKeyIndexAtScreenPoint(
+                  strum.lastPoint.x + dx * progress,
+                  strum.lastPoint.y + dy * progress
+                );
+                if (sampleIdx !== null && sampleIdx !== previousSampleIdx) {
+                  crossedKeys.push(sampleIdx);
+                  previousSampleIdx = sampleIdx;
+                }
+              }
+              if (previousSampleIdx !== hitIdx) crossedKeys.push(hitIdx);
+              if (!strum.swiped) {
+                strum.swiped = true;
+                playHandItem(strum.startIdx);
+              }
+              crossedKeys.forEach(crossedIdx => {
+                if (strum.visited.has(crossedIdx)) return;
+                playHandItem(crossedIdx);
+                strum.visited.add(crossedIdx);
+              });
+              strum.lastIdx = hitIdx;
+              strum.lastPoint = { ...hand.point };
+              strum.candidateIdx = null;
+              strum.candidateFrames = 0;
+            }
+          }
+        }
+        if (hand.isPinching && strum?.swiped) activeStrumCount = Math.max(activeStrumCount, strum.visited.size);
+        if (hand.wasPinching && !hand.isPinching) {
+          const targetIdx = handPinchedKey.get(hand.id);
+          const finishedStrum = handStrumState.get(hand.id);
+          handPinchedKey.delete(hand.id);
+          handStrumState.delete(hand.id);
+          if (finishedStrum?.swiped) activeStrumCount = finishedStrum.visited.size;
+          else if (targetIdx !== undefined && targetIdx !== null && targetIdx === hitIdx) {
+            playHandItem(targetIdx);
+            releasedOnTine = targetIdx;
+          }
+        }
+      });
+
+      const transformHands = screenHands.filter(hand =>
+        hand.isPinching && handInteractionMode.get(hand.id) === 'transform'
+      );
+      transformHands.forEach(hand => {
+        handCtx.save();
+        handCtx.beginPath();
+        handCtx.arc(hand.point.x, hand.point.y, 14, 0, Math.PI * 2);
+        handCtx.fillStyle = '#fbbf24';
+        handCtx.shadowColor = '#fbbf24';
+        handCtx.shadowBlur = 16;
+        handCtx.fill();
         handCtx.restore();
       });
+
+      let pose = null;
+      if (transformHands.length >= 2) {
+        const pair = transformHands.slice(0, 2).sort((a, b) => a.id.localeCompare(b.id));
+        pose = {
+          type: 'two',
+          identity: `${pair[0].id}|${pair[1].id}`,
+          center: { x: (pair[0].point.x + pair[1].point.x) / 2, y: (pair[0].point.y + pair[1].point.y) / 2 },
+          angle: Math.atan2(pair[1].point.y - pair[0].point.y, pair[1].point.x - pair[0].point.x),
+          distance: Math.hypot(pair[1].point.x - pair[0].point.x, pair[1].point.y - pair[0].point.y),
+        };
+      } else if (transformHands.length === 1) {
+        const hand = transformHands[0];
+        pose = { type: 'one', identity: hand.id, center: hand.point, angle: hand.wristAngle };
+      }
+      if (pose) applyHandTransformPose(pose);
+      else transformHandPose = null;
+
+      screenHands.forEach(hand => {
+        if (hand.wasPinching && !hand.isPinching) handInteractionMode.delete(hand.id);
+      });
+
+      const activePlayHand = screenHands.find(hand => hand.isPinching && handInteractionMode.get(hand.id) === 'play');
+      const activePlayIdx = activePlayHand
+        ? findKeyIndexAtScreenPoint(activePlayHand.point.x, activePlayHand.point.y)
+        : null;
+      const itemName = idx => state.instrument === 'kalimba'
+        ? (KALIMBA_KEYS[idx]?.label || 'phím')
+        : (extraInstruments[state.instrument]?.items[idx]?.label || `phím ${idx + 1}`);
+      const statusMessage = releasedOnTine !== null
+        ? `Đã gảy ${itemName(releasedOnTine)}`
+        : (activeStrumCount > 0
+            ? `Đang rải • ${activeStrumCount} phím`
+            : (transformHands.length >= 2
+                ? 'Đang điều chỉnh đàn'
+                : (transformHands.length === 1
+                    ? 'Đang di chuyển đàn'
+                    : (activePlayHand && activePlayIdx !== null
+                        ? `Đang giữ ${itemName(activePlayIdx)}`
+                        : (screenHands.length ? 'Sẵn sàng' : 'Đưa tay vào khung')))));
+      setHandStatus(statusMessage, 'bg-emerald-400 shadow-[0_0_8px_#34d399]');
     }
 
     async function startHandPump() {
@@ -2259,6 +2555,11 @@
     }
 
     async function startCameraStream() {
+      handPinchState.clear();
+      handPinchedKey.clear();
+      handStrumState.clear();
+      handInteractionMode.clear();
+      transformHandPose = null;
       const video = document.getElementById('arVideo');
       const simGrid = document.getElementById('arSimGrid');
       const badge = document.getElementById('arBadgeText');
@@ -2286,7 +2587,6 @@
           if (hands) {
             setHandStatus('Đưa tay vào khung', 'bg-amber-400 animate-pulse');
             startHandPump();
-            showToast('Đã bật AR nhận diện bàn tay! Đưa tay lên gảy phím ảo.', 'success', 3500);
           } else {
             setHandStatus('AI tay chưa tải được', 'bg-amber-400');
             showToast('Đã bật camera AR. Bạn có thể chạm trực tiếp phím trên màn hình.', 'warn', 3200);
@@ -2317,6 +2617,11 @@
 
       if (state.arActive) {
         handLoopActive = false;
+        handPinchState.clear();
+        handPinchedKey.clear();
+        handStrumState.clear();
+        handInteractionMode.clear();
+        transformHandPose = null;
         handCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
         if (video.srcObject) {
           video.srcObject.getTracks().forEach(t => t.stop());
@@ -2352,6 +2657,7 @@
     // =========================================================================
     function setMode(mode) {
       state.mode = mode;
+      if (mode !== 'free' && state.metronomeEnabled) setMetronomeEnabled(false);
 
       // Update top nav active styles
       document.querySelectorAll('.mode-btn').forEach(btn => {
@@ -2455,8 +2761,10 @@
     });
 
     document.getElementById('resetCamBtn').addEventListener('click', () => {
+      instrumentTransforms.set(state.instrument, { x: 0, y: 0, z: 0, rotationZ: 0, scale: 1 });
+      transformHandPose = null;
       updateCameraFraming();
-      showToast('Đã đặt lại góc nhìn chuẩn', 'info', 1600);
+      showToast('Đã đặt lại góc nhìn, vị trí và kích thước đàn', 'info', 1800);
     });
 
     // AR Gesture Controls
@@ -2465,18 +2773,6 @@
       if (state.arActive) {
         await startCameraStream();
       }
-    });
-
-    document.getElementById('arGestureModeBtn').addEventListener('click', (e) => {
-      state.gestureMode = state.gestureMode === 'sweep' ? 'pinch' : 'sweep';
-      e.target.textContent = state.gestureMode === 'sweep' ? 'Lướt' : 'Chụm';
-      showToast(
-        state.gestureMode === 'sweep'
-          ? 'Chế độ Lướt/Chạm: đưa đầu ngón tay quét qua phím để kêu'
-          : 'Chế độ Chụm ngón: chụm ngón cái + trỏ ngay trên phím để gảy',
-        'info',
-        2800
-      );
     });
 
     // Volume controls
@@ -2488,6 +2784,8 @@
     };
     document.getElementById('volumeSlider').addEventListener('input', (e) => onVolInput(e.target.value));
     document.getElementById('dockVolumeSlider').addEventListener('input', (e) => onVolInput(e.target.value));
+    document.getElementById('metronomeBtn').addEventListener('click', () => setMetronomeEnabled(!state.metronomeEnabled));
+    document.getElementById('metronomeTempoSlider').addEventListener('input', (e) => setMetronomeBpm(e.target.value));
     document.getElementById('muteBtn').addEventListener('click', () => {
       state.muted = !state.muted;
       updateMasterVolume();
@@ -2497,6 +2795,15 @@
     document.getElementById('arOpacitySlider').addEventListener('input', (e) => {
       state.arOpacity = Number(e.target.value) / 100;
       applyArOpacity();
+    });
+    const pinchSensitivitySlider = document.getElementById('pinchSensitivitySlider');
+    const pinchSensitivityValue = document.getElementById('pinchSensitivityVal');
+    pinchSensitivitySlider.value = Math.round(state.pinchSensitivity * 100);
+    pinchSensitivityValue.textContent = `${Math.round(state.pinchSensitivity * 100)}%`;
+    pinchSensitivitySlider.addEventListener('input', (e) => {
+      state.pinchSensitivity = Number(e.target.value) / 100;
+      pinchSensitivityValue.textContent = `${e.target.value}%`;
+      savePrefs();
     });
 
     // Guide controls
@@ -3489,8 +3796,11 @@
 
     function switchInstrument(instId) {
       state.instrument = instId;
-      activePointers.clear();
-      if (typeof extActivePtrs !== 'undefined') extActivePtrs.clear();
+      handPinchState.clear();
+      handPinchedKey.clear();
+      handStrumState.clear();
+      handInteractionMode.clear();
+      transformHandPose = null;
       heldKeys.clear();
       kalimbaGroup.visible = (instId === 'kalimba');
       Object.values(extraInstruments).forEach(inst => {
@@ -3610,27 +3920,13 @@
       return null;
     }
 
-    // Add unified pointer handling for extra instruments (Kalimba keeps original listener untouched)
-    const extActivePtrs = new Map();
+    // Extra instruments play once on a deliberate tap; dragging never retriggers notes.
     kalimbaCanvas.addEventListener('pointerdown', (e) => {
       if (state.orbitMode || state.instrument === 'kalimba') return;
       ensureAudio();
       const h = getActiveHit(e.clientX, e.clientY);
-      if (h && h.kind === 'extra') {
-        extActivePtrs.set(e.pointerId, h.idx);
-        triggerExtraItem(h.instId, h.idx);
-      }
+      if (h && h.kind === 'extra') triggerExtraItem(h.instId, h.idx);
     });
-    kalimbaCanvas.addEventListener('pointermove', (e) => {
-      if (state.orbitMode || state.instrument === 'kalimba' || !extActivePtrs.has(e.pointerId)) return;
-      const h = getActiveHit(e.clientX, e.clientY);
-      if (h && h.kind === 'extra' && h.idx !== extActivePtrs.get(e.pointerId)) {
-        extActivePtrs.set(e.pointerId, h.idx);
-        triggerExtraItem(h.instId, h.idx, 0.8);
-      }
-    });
-    kalimbaCanvas.addEventListener('pointerup', (e) => extActivePtrs.delete(e.pointerId));
-    kalimbaCanvas.addEventListener('pointercancel', (e) => extActivePtrs.delete(e.pointerId));
 
     // Also allow keyboard shortcuts on extra instruments (with held-key repeat guard!)
     window.addEventListener('keydown', (e) => {
